@@ -2,11 +2,18 @@
 
 An Arduino-based IoT system that looks after a plant automatically. It waters the soil when it gets dry, cools the plant when it gets hot and switches on a grow light when it gets dark, while a web dashboard shows live sensor readings and lets you control the pump remotely.
 
+<p align="center"><img src="images/finished_model.jpg" alt="The finished smart plant model" width="500"></p>
+<p align="center"><em>The finished model: soil moisture, light and temperature sensors, an LCD display, a cooling fan, and a pump that waters the basil from the tank.</em></p>
+
 ## Why this project matters
 
 Plants need regular attention, and busy schedules or a week away often lead to dry soil, yellowing leaves and poor growth. This system takes care of the routine work using real-time sensor data, and only waters the plant when the soil is actually dry and there is water in the tank. The tank is refilled from a rainwater collector, so the system saves effort and also uses water more sustainably.
 
 ## How it works
+
+![System diagram](images/system_diagram.jpg)
+*How the parts connect: the sensors feed the Arduino, which controls the pump, fan, grow light and LCD, and sends data over Wi-Fi to the dashboard via MQTT.*
+
 
 1. **Sensing:** the Arduino reads soil moisture, temperature, light level and the water tank level.
 2. **Decision logic:**
