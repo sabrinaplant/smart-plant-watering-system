@@ -1,0 +1,4 @@
+flask
+paho-mqtt
+firebase-admin
+python-dotenv

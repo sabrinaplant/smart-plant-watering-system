@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Plant Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #eef1f5; padding: 20px; }
+    .container { max-width: 800px; margin: auto; background: #fff; border-radius: 12px; padding: 25px; }
+    .card { background: #f9fbfd; padding: 15px; border-radius: 10px; margin-bottom: 25px; text-align: center; }
+    .status { padding: 10px; border-radius: 6px; margin-bottom: 20px; font-weight: bold; text-align: center; }
+    .ok { background-color: #d4f4dd; color: #276738; }
+    .empty { background-color: #ffe5e5; color: #a50000; }
+    h1 { text-align: center; color: #2c7be5; }
+    button { padding: 10px 20px; margin: 5px; background: #2c7be5; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #1a5fcc; }
+    canvas { margin-bottom: 30px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Smart Plant Dashboard</h1>
+    <div id="waterStatus" class="status">Loading status...</div>
+
+    <div class="card"><h3>🌱 Moisture</h3><p><span id="moisture">--</span></p></div>
+    <div class="card"><h3>🌡️ Temperature</h3><p><span id="temperature">--</span> °C</p></div>
+    <div class="card"><h3>💡 Light</h3><p><span id="light">--</span></p></div>
+    <div class="card"><h3>💧 Water Level</h3><p><span id="waterLevel">--</span></p></div>
+
+    <div class="card">
+      <h3>💦 Pump Control</h3>
+      <button onclick="sendCommand('ON')">Turn ON</button>
+      <button onclick="sendCommand('OFF')">Turn OFF</button>
+      <p id="pumpStatus"></p>
+    </div>
+
+    <canvas id="moistureChart" height="120"></canvas>
+    <canvas id="temperatureChart" height="120"></canvas>
+    <canvas id="lightChart" height="120"></canvas>
+  </div>
+
+  <script>
+    function fetchData() {
+      fetch("/api/data").then(r => r.json()).then(data => {
+        document.getElementById("moisture").innerText = data.moisture || "--";
+        document.getElementById("temperature").innerText = data.temperature || "--";
+        document.getElementById("light").innerText = data.light || "--";
+        document.getElementById("waterLevel").innerText = data.waterLevel || "--";
+
+        const statusDiv = document.getElementById("waterStatus");
+        if (data.waterLevel === "1" || data.waterLevel === "Empty") {
+          statusDiv.className = "status empty";
+          statusDiv.innerText = "⚠️ Water Tank EMPTY";
+        } else {
+          statusDiv.className = "status ok";
+          statusDiv.innerText = "💧 Water Level: OK";
+        }
+      });
+    }
+
+    function sendCommand(cmd) {
+      fetch("/control", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `command=${cmd}`
+      }).then(() => {
+        document.getElementById("pumpStatus").innerText = `Pump turned ${cmd}`;
+        setTimeout(() => document.getElementById("pumpStatus").innerText = "", 3000);
+      });
+    }
+
+    const charts = {
+      moisture: new Chart(document.getElementById("moistureChart").getContext("2d"), {
+        type: 'line', data: { labels: [], datasets: [{ label: "Moisture", data: [], borderColor: "#2c7be5", fill: false }] }
+      }),
+      temperature: new Chart(document.getElementById("temperatureChart").getContext("2d"), {
+        type: 'line', data: { labels: [], datasets: [{ label: "Temperature (°C)", data: [], borderColor: "#f77a52", fill: false }] }
+      }),
+      light: new Chart(document.getElementById("lightChart").getContext("2d"), {
+        type: 'line', data: { labels: [], datasets: [{ label: "Light", data: [], borderColor: "#ffd93b", fill: false }] }
+      })
+    };
+
+    function fetchHistory(sensor) {
+      fetch(`/api/history/${sensor}`).then(r => r.json()).then(records => {
+        const labels = records.map(r => new Date(r.timestamp * 1000).toLocaleTimeString());
+        const values = records.map(r => parseFloat(r.value));
+        const chart = charts[sensor];
+        chart.data.labels = labels;
+        chart.data.datasets[0].data = values;
+        chart.update();
+      });
+    }
+
+    function updateAllCharts() {
+      ["moisture", "temperature", "light"].forEach(fetchHistory);
+    }
+
+    setInterval(() => {
+      fetchData();
+      updateAllCharts();
+    }, 5000);
+
+    window.onload = () => {
+      fetchData();
+      updateAllCharts();
+    };
+  </script>
+</body>
+</html>
