@@ -12,7 +12,7 @@ Plants need regular attention, and busy schedules or a week away often lead to d
 ## How it works
 
 ![System diagram](images/system_diagram.jpg)
-*How the parts connect: the sensors feed the Arduino, which controls the pump, fan, grow light and LCD, and sends data over Wi-Fi to the dashboard via MQTT.*
+*How the parts connect: the sensors feed the Arduino, which controls the pump, fan, grow light and LCD, and sends data over Wi-Fi to the dashboard via MQTT. (The Wi-Fi boxes labelled "ESP8266" are the UNO R4 WiFi's built-in Wi-Fi; no separate module is needed.)*
 
 
 1. **Sensing:** the Arduino reads soil moisture, temperature, light level and the water tank level.
